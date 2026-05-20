@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Recipe Scaler — Ganita Prakash Grade 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f4f0;--surface:#ffffff;--surface2:#f0ede8;
+  --border:#d8d4cc;--text:#1a1814;--text2:#5a5650;--text3:#9a958e;
+  --accent:#c0392b;--blue:#2c7be5;--green:#1a7a4a;
+  --font:'DM Sans',-apple-system,sans-serif;--mono:'DM Mono',ui-monospace,monospace;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;line-height:1.5}
+.page{max-width:860px;margin:0 auto;padding:32px 24px}
+.label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.title{font-size:22px;font-weight:700;margin-bottom:6px}
+.subtitle{font-size:14px;color:var(--text2);margin-bottom:24px;max-width:580px;line-height:1.55}
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px}
+.card-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:14px}
+
+/* Recipe tabs */
+.tabs{display:flex;gap:4px;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:4px;margin-bottom:20px}
+.tab{flex:1;padding:8px 0;text-align:center;font-size:13px;font-weight:500;color:var(--text2);border-radius:7px;cursor:pointer;border:none;background:none;font-family:var(--font);transition:all .12s}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08);border:1.5px solid var(--border)}
+
+/* Ingredient table */
+.ing-table{width:100%;border-collapse:collapse;margin-bottom:20px}
+.ing-table th{text-align:left;padding:8px 12px;border-bottom:2px solid var(--border);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);background:var(--surface2)}
+.ing-table td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:14px}
+.ing-table tr:last-child td{border-bottom:none}
+.ing-table td.name{font-weight:600;color:var(--text)}
+.ing-table td.base{font-family:var(--mono);color:var(--text2)}
+.ing-table td.scaled{font-family:var(--mono);font-weight:700;color:var(--accent);font-size:15px}
+.ing-table td.ratio{font-family:var(--mono);font-size:12px;color:var(--text3)}
+
+/* Slider */
+.scale-section{margin-bottom:20px}
+.scale-label{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.scale-factor{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--accent)}
+input[type=range]{width:100%;height:6px;accent-color:var(--accent);cursor:pointer}
+
+/* Visual bars */
+.bars{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-name{font-size:12.5px;color:var(--text2);min-width:130px;font-weight:500}
+.bar-track{flex:1;height:20px;background:var(--surface2);border:1.5px solid var(--border);border-radius:6px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:5px;transition:width .25s ease;position:relative}
+.bar-fill::after{content:attr(data-val);position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:10px;font-family:var(--mono);font-weight:700;color:rgba(255,255,255,.9)}
+.bar-unit{font-size:11px;color:var(--text3);min-width:30px}
+
+/* Ratio check */
+.ratio-check{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:14px 18px;font-size:13.5px;color:var(--text2);line-height:1.6}
+.ratio-check strong{color:var(--text)}
+.ratio-check .eq{font-family:var(--mono);font-size:13px;display:block;margin:3px 0;color:var(--green)}
+
+/* Custom recipe */
+.custom-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:16px}
+.custom-item{display:flex;flex-direction:column;gap:4px}
+.custom-item label{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em}
+.custom-item input{padding:7px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--mono);font-size:14px;background:var(--surface);color:var(--text);outline:none}
+.custom-item input:focus{border-color:var(--blue)}
+.btn{padding:8px 18px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-weight:500;color:var(--text);background:var(--surface);cursor:pointer;font-family:var(--font);transition:all .12s}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:hover:not(.primary){border-color:var(--text)}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="label">Chapter 3 · Proportional Reasoning – 2</div>
+  <div class="title">Recipe Scaler</div>
+  <div class="subtitle">Drag the scale slider to change the quantity of a recipe. All ingredients scale proportionally — maintaining the multi-term ratio. Use the custom tab to enter your own recipe.</div>
+
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-r="0">Spice Mix</button>
+      <button class="tab" data-r="1">Idli Batter</button>
+      <button class="tab" data-r="2">Purple Paint</button>
+      <button class="tab" data-r="3">Concrete Mix</button>
+      <button class="tab" data-r="4">My Recipe</button>
+    </div>
+
+    <div class="scale-section">
+      <div class="scale-label">
+        <span>Scale factor</span>
+        <span class="scale-factor" id="factorDisplay">1.0×</span>
+      </div>
+      <input type="range" id="scaleSlider" min="0.25" max="4" step="0.25" value="1">
+    </div>
+
+    <!-- Standard recipes -->
+    <div id="standardView">
+      <div class="bars" id="bars"></div>
+      <table class="ing-table">
+        <thead><tr><th>Ingredient</th><th>Base (×1)</th><th>Scaled amount</th><th>Ratio part</th></tr></thead>
+        <tbody id="ingBody"></tbody>
+      </table>
+      <div class="ratio-check" id="ratioCheck"></div>
+    </div>
+
+    <!-- Custom recipe -->
+    <div id="customView" style="display:none">
+      <div class="card-title">Enter your recipe (up to 5 ingredients)</div>
+      <div class="custom-grid" id="customGrid"></div>
+      <button class="btn primary" id="btnApply" style="margin-bottom:16px">Apply my recipe</button>
+      <div class="bars" id="customBars"></div>
+      <table class="ing-table">
+        <thead><tr><th>Ingredient</th><th>Base</th><th>Scaled</th><th>Ratio</th></tr></thead>
+        <tbody id="customBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS = ['#2c7be5','#c0392b','#1a7a4a','#e08020','#7c3aed'];
+
+const RECIPES = [
+  {
+    name:'Spice Mix',
+    ingredients:[
+      {name:'Coriander seeds', unit:'spoons', base:8},
+      {name:'Red chillies',    unit:'pieces', base:4},
+      {name:'Toor dal',        unit:'spoons', base:2},
+      {name:'Fenugreek seeds', unit:'spoons', base:1},
+    ],
+  },
+  {
+    name:'Idli Batter',
+    ingredients:[
+      {name:'Rice',     unit:'cups', base:2},
+      {name:'Urad dal', unit:'cups', base:1},
+    ],
+  },
+  {
+    name:'Purple Paint',
+    ingredients:[
+      {name:'Red paint',   unit:'litres', base:2},
+      {name:'Blue paint',  unit:'litres', base:3},
+      {name:'White paint', unit:'litres', base:5},
+    ],
+  },
+  {
+    name:'Concrete Mix',
+    ingredients:[
+      {name:'Cement', unit:'bags', base:1},
+      {name:'Sand',   unit:'bags', base:1.5},
+      {name:'Gravel', unit:'bags', base:3},
+    ],
+  },
+];
+
+let recipeIdx = 0;
+let scaleFactor = 1;
+let customRecipe = null;
+
+function fmtNum(n) {
+  if (n === Math.floor(n)) return n.toString();
+  return (Math.round(n * 100) / 100).toString();
+}
+
+function renderBars(ingredients, scaleFactor, containerId) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  const maxBase = Math.max(...ingredients.map(i => i.base));
+  ingredients.forEach((ing, idx) => {
+    const scaled = ing.base * scaleFactor;
+    const pct = Math.min(100, (scaled / (maxBase * 4)) * 100);
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <div class="bar-name">${ing.name}</div>
+      <div class="bar-track"><div class="bar-fill" data-val="${fmtNum(scaled)} ${ing.unit}" style="width:${pct}%;background:${COLORS[idx % COLORS.length]}"></div></div>
+      <div class="bar-unit">${ing.unit}</div>`;
+    container.appendChild(row);
+  });
+}
+
+function renderTable(ingredients, scaleFactor, tbodyId) {
+  const tbody = document.getElementById(tbodyId);
+  tbody.innerHTML = '';
+  const total = ingredients.reduce((s, i) => s + i.base, 0);
+  ingredients.forEach((ing, idx) => {
+    const scaled = ing.base * scaleFactor;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="name">${ing.name}</td>
+      <td class="base">${fmtNum(ing.base)} ${ing.unit}</td>
+      <td class="scaled">${fmtNum(scaled)} ${ing.unit}</td>
+      <td class="ratio">${fmtNum(ing.base)} / ${fmtNum(total)} = ${(ing.base/total*100).toFixed(1)}%</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderRatioCheck(ingredients, scaleFactor) {
+  const baseRatios = ingredients.map(i => i.base);
+  const scaledRatios = ingredients.map(i => i.base * scaleFactor);
+  const hcf = baseRatios.reduce((a, b) => gcd(a, b));
+  const simplified = baseRatios.map(v => fmtNum(v / hcf));
+  document.getElementById('ratioCheck').innerHTML =
+    `<strong>Ratio check:</strong> The ratio of ingredients is always <strong>${simplified.join(' : ')}</strong> regardless of the scale factor.
+    <span class="eq">Base: ${baseRatios.map(fmtNum).join(' : ')}</span>
+    <span class="eq">Scaled ×${fmtNum(scaleFactor)}: ${scaledRatios.map(fmtNum).join(' : ')}</span>
+    Both simplify to the same ratio — confirming the mixture will taste/look/feel identical.`;
+}
+
+function gcd(a, b) { return b < 0.001 ? a : gcd(b, a % b); }
+
+function render() {
+  const recipe = recipeIdx < RECIPES.length ? RECIPES[recipeIdx] : customRecipe;
+  if (!recipe) return;
+  if (recipeIdx < RECIPES.length) {
+    document.getElementById('standardView').style.display = 'block';
+    document.getElementById('customView').style.display = 'none';
+    renderBars(recipe.ingredients, scaleFactor, 'bars');
+    renderTable(recipe.ingredients, scaleFactor, 'ingBody');
+    renderRatioCheck(recipe.ingredients, scaleFactor);
+  } else {
+    document.getElementById('standardView').style.display = 'none';
+    document.getElementById('customView').style.display = 'block';
+    if (customRecipe) {
+      renderBars(customRecipe.ingredients, scaleFactor, 'customBars');
+      renderTable(customRecipe.ingredients, scaleFactor, 'customBody');
+    }
+  }
+  document.getElementById('factorDisplay').textContent = fmtNum(scaleFactor) + '×';
+}
+
+// Custom recipe UI
+function buildCustomInputs() {
+  const grid = document.getElementById('customGrid');
+  grid.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const div = document.createElement('div');
+    div.className = 'custom-item';
+    div.innerHTML = `<label>Ingredient ${i + 1}</label>
+      <input type="text" id="cName${i}" placeholder="Name (optional)">
+      <input type="number" id="cAmt${i}" placeholder="Amount" min="0" step="0.5">
+      <input type="text" id="cUnit${i}" placeholder="Unit (e.g. cups)">`;
+    grid.appendChild(div);
+  }
+}
+buildCustomInputs();
+
+document.getElementById('btnApply').onclick = () => {
+  const ings = [];
+  for (let i = 0; i < 5; i++) {
+    const amt = parseFloat(document.getElementById('cAmt' + i).value);
+    if (!isNaN(amt) && amt > 0) {
+      ings.push({
+        name: document.getElementById('cName' + i).value || `Ingredient ${i + 1}`,
+        unit: document.getElementById('cUnit' + i).value || 'units',
+        base: amt,
+      });
+    }
+  }
+  if (ings.length >= 2) { customRecipe = { ingredients: ings }; render(); }
+};
+
+document.querySelectorAll('.tab').forEach((tab, i) => {
+  tab.onclick = () => {
+    recipeIdx = i;
+    document.querySelectorAll('.tab').forEach((t, j) => t.classList.toggle('active', j === i));
+    render();
+  };
+});
+
+document.getElementById('scaleSlider').oninput = e => {
+  scaleFactor = parseFloat(e.target.value);
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
